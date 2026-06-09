@@ -1,0 +1,3 @@
+# Configuration for robvanderleek/create-issue-branch
+mode: immediate
+branchName: "issue-${issue.number}-${issue.title}"
