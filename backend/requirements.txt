@@ -24,6 +24,16 @@ pytest
 pytest-asyncio
 pytest-cov
 pytest-xdist
-SQLAlchemy==2.0.0b3
+# Was pinned to the 2022 pre-release SQLAlchemy==2.0.0b3, whose internals predate what
+# modern Alembic expects (ImportError on `_NoneName`). Unpinned to a current stable 2.x —
+# a superset of the beta's API (Mapped/mapped_column/DeclarativeBase all stabilized as-is).
+SQLAlchemy>=2.0,<3.0
 trio
 uvicorn
+
+# AES + predictive risk (see src/services/aes, src/services/risk)
+catboost
+pandas
+scikit-learn
+google-genai
+aiomysql

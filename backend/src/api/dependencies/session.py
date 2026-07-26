@@ -12,10 +12,12 @@ from src.repository.database import async_db
 
 
 async def get_async_session() -> typing.AsyncGenerator[SQLAlchemyAsyncSession, None]:
-    try:
-        yield async_db.async_session
-    except Exception as e:
-        print(e)
-        await async_db.async_session.rollback()
-    finally:
-        await async_db.async_session.close()
+    # A fresh session per request (see repository/database.py's async_sessionmaker note) —
+    # closing this one doesn't affect any other in-flight or future request's session.
+    async with async_db.async_sessionmaker() as session:
+        try:
+            yield session
+        except Exception as e:
+            print(e)
+            await session.rollback()
+            raise
