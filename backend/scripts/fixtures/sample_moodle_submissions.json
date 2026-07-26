@@ -1,0 +1,20 @@
+[
+  {
+    "assignment_id": 1,
+    "submission_id": 101,
+    "user_id": 501,
+    "essay_text": "Technology has changed how student learn in many way. In the past, student only have textbook and teacher to help them, but now there is internet, so student can find information much faster than before. However, this also bring some problem, because not all student know how to use internet properly, and some of them just copy answer without understanding it. In conclusion, technology is good for education, but school need to teach student how to use it wisely, otherwise the benefit will not be fully use.",
+    "previous_qualification": 1,
+    "previous_qualification_grade": 130.0,
+    "admission_grade": 118.0
+  },
+  {
+    "assignment_id": 1,
+    "submission_id": 102,
+    "user_id": 502,
+    "essay_text": "The integration of technology into education has fundamentally transformed pedagogical practice over the past two decades. Where students once relied exclusively on printed textbooks and in-person instruction, contemporary learners have access to a vast digital ecosystem of resources, from interactive simulations to open courseware. This democratization of knowledge, however, is not without its complications: the sheer volume of available information can overwhelm students who lack the critical literacy skills to evaluate sources effectively, and the ease of digital copying raises persistent concerns about academic integrity. Ultimately, realizing technology's pedagogical potential requires deliberate curricular design that cultivates discernment alongside access.",
+    "previous_qualification": 1,
+    "previous_qualification_grade": 165.0,
+    "admission_grade": 152.0
+  }
+]
