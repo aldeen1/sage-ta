@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.coverage
+htmlcov/
+# Data latih turunan dari dataset UPV dan model yang dilatihnya dibuat ulang oleh skrip, jangan masuk repo
+data/upv_train.csv
+model_cache/
+model_report.json
+tests/_artifacts/
