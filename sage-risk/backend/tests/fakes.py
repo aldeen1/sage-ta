@@ -1,12 +1,12 @@
-"""Pembantu tes: port palsu dan pembuat RawWorkbook."""
+"""Test helpers: fake model, fake repositories and RawWorkbook builders."""
 from __future__ import annotations
 
 import itertools
 
-from sage_risk.application.ports import CohortRepository, RawSheet, RawWorkbook, RiskModel
-from sage_risk.domain.derived_features import DerivedFeature
-from sage_risk.domain.entities import BASE_FEATURES, AcademicRecord, Cohort, Contribution, RawPrediction
-from sage_risk.domain.rules import SEMESTER_FIELDS, STUDENT_FIELDS
+from app.model.risk import Contribution, RawPrediction
+from app.model.student import BASE_FEATURES, AcademicRecord, Cohort
+from app.model.upload_rules import SEMESTER_FIELDS, STUDENT_FIELDS
+from app.model.workbook import RawSheet, RawWorkbook
 
 S_HEADERS = [f.header for f in STUDENT_FIELDS]
 H_HEADERS = [f.header for f in SEMESTER_FIELDS]
@@ -21,23 +21,17 @@ def student_row(i: int = 1, **over) -> dict:
 
 def workbook(rows: list[dict], history: list[dict] | None = None) -> RawWorkbook:
     sheet = RawSheet(list(S_HEADERS), [(i + 2, r) for i, r in enumerate(rows)])
-    sem = RawSheet(list(H_HEADERS), [(i + 2, r) for i, r in enumerate(history)]) if history else None
-    return RawWorkbook(sheet, sem)
+    semesters = RawSheet(list(H_HEADERS), [(i + 2, r) for i, r in enumerate(history)]) if history else None
+    return RawWorkbook(sheet, semesters)
 
 
-class FakeModel(RiskModel):
-    """Probabilitas naik 0,1 untuk setiap mata kuliah gagal. Mencatat catatan yang diterimanya."""
+class FakeModel:
+    """Probability goes up 0.1 for each failed course. Remembers the records it received."""
+
+    feature_names = BASE_FEATURES
 
     def __init__(self):
         self.seen: list[AcademicRecord] = []
-
-    @property
-    def feature_names(self):
-        return BASE_FEATURES
-
-    @property
-    def derived(self):
-        return ()
 
     def predict(self, records):
         self.seen = list(records)
@@ -47,7 +41,7 @@ class FakeModel(RiskModel):
         ]
 
 
-class DictRepo(CohortRepository):
+class DictRepo:
     def __init__(self):
         self.data: dict[str, Cohort] = {}
 
@@ -59,6 +53,24 @@ class DictRepo(CohortRepository):
 
     def delete(self, sid):
         self.data.pop(sid, None)
+
+
+class FixedExcel:
+    """Stands in for ExcelRepository: read() always returns the given workbook."""
+
+    def __init__(self, wb):
+        self.wb = wb
+
+    def read(self, content):
+        return self.wb
+
+
+class FixedSample:
+    def __init__(self, wb):
+        self.wb = wb
+
+    def workbook(self):
+        return self.wb
 
 
 def counter_uuid():
