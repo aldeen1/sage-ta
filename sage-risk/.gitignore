@@ -6,7 +6,10 @@ __pycache__/
 .coverage
 htmlcov/
 # Data latih turunan dari dataset UPV dan model yang dilatihnya dibuat ulang oleh skrip, jangan masuk repo
-data/upv_train.csv
-model_cache/
-model_report.json
-tests/_artifacts/
+backend/data/upv_train.csv
+backend/model_cache/
+backend/model_report.json
+backend/tests/_artifacts/
+# Frontend
+frontend/node_modules/
+frontend/dist/
