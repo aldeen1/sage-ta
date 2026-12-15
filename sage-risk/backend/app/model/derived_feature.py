@@ -1,5 +1,8 @@
-"""Fitur turunan berupa rumus aritmetika atas fitur dasar. Rumus dari LLM dievaluasi dengan pohon sintaks yang dibatasi,
-bukan dengan exec, sehingga keluaran LLM tidak dapat menjalankan kode apa pun."""
+"""Derived features: arithmetic formulas over the base features.
+
+A formula from the LLM is checked and evaluated on a restricted syntax tree, never with eval or exec,
+so an LLM answer cannot run any code.
+"""
 from __future__ import annotations
 
 import ast
@@ -9,11 +12,15 @@ import re
 from dataclasses import dataclass
 from typing import Mapping
 
-from .errors import UnsafeExpression
+from ..core.exceptions import UnsafeExpression
 
-NAME_RE = re.compile(r"^[a-z][a-z0-9_]{2,40}$")
-_BINOPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul}
+NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]{2,40}$")
 MAX_EXPRESSION_LENGTH = 120
+OPERATORS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+}
 
 
 @dataclass(frozen=True)
@@ -24,7 +31,7 @@ class DerivedFeature:
 
 @dataclass(frozen=True)
 class FeatureDescription:
-    """Deskripsi satu fitur dasar untuk LLM. Berisi arti dan rentang saja, tidak pernah nilai milik mahasiswa."""
+    """What the LLM is told about one base feature: meaning and range, never a student's value."""
 
     name: str
     meaning: str
@@ -36,18 +43,16 @@ CREDIT_RATIO = DerivedFeature("rasio_kemajuan_kredit", "sks_lulus / (sks_lulus +
 
 
 def validate(feature: DerivedFeature, allowed_names: set[str]) -> None:
-    if not NAME_RE.match(feature.name) or feature.name in allowed_names:
+    if not NAME_PATTERN.match(feature.name) or feature.name in allowed_names:
         raise UnsafeExpression(f"nama fitur tidak valid: {feature.name!r}")
     if len(feature.expression) > MAX_EXPRESSION_LENGTH:
         raise UnsafeExpression("rumus terlalu panjang")
-    tree = _parse(feature.expression)
-    _check(tree.body, allowed_names)
+    _check(_parse(feature.expression).body, allowed_names)
 
 
 def evaluate(expression: str, values: Mapping[str, float]) -> float:
-    """Hitung rumus untuk satu baris. Pembagian dengan nol menghasilkan nan."""
-    tree = _parse(expression)
-    return _eval(tree.body, values)
+    """Compute a formula for one row. Division by zero gives nan."""
+    return _compute(_parse(expression).body, values)
 
 
 def _parse(expression: str) -> ast.Expression:
@@ -58,12 +63,12 @@ def _parse(expression: str) -> ast.Expression:
 
 
 def _check(node: ast.AST, names: set[str]) -> None:
-    if isinstance(node, ast.BinOp) and type(node.op) in (*_BINOPS, ast.Div):
+    if isinstance(node, ast.BinOp) and type(node.op) in (*OPERATORS, ast.Div):
         _check(node.left, names)
         _check(node.right, names)
     elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
         _check(node.operand, names)
-    elif isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+    elif isinstance(node, ast.Constant) and type(node.value) in (int, float):
         return
     elif isinstance(node, ast.Name) and node.id in names:
         return
@@ -71,15 +76,16 @@ def _check(node: ast.AST, names: set[str]) -> None:
         raise UnsafeExpression(f"unsur tidak diizinkan: {type(node).__name__}")
 
 
-def _eval(node: ast.AST, values: Mapping[str, float]) -> float:
+def _compute(node: ast.AST, values: Mapping[str, float]) -> float:
     if isinstance(node, ast.BinOp):
-        left, right = _eval(node.left, values), _eval(node.right, values)
+        left = _compute(node.left, values)
+        right = _compute(node.right, values)
         if isinstance(node.op, ast.Div):
             return left / right if right != 0 else math.nan
-        return _BINOPS[type(node.op)](left, right)
+        return OPERATORS[type(node.op)](left, right)
     if isinstance(node, ast.UnaryOp):
-        v = _eval(node.operand, values)
-        return -v if isinstance(node.op, ast.USub) else v
+        value = _compute(node.operand, values)
+        return -value if isinstance(node.op, ast.USub) else value
     if isinstance(node, ast.Constant):
         return float(node.value)
     if isinstance(node, ast.Name):

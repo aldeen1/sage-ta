@@ -1,4 +1,4 @@
-"""Aturan kolom templat dan batas nilai. Dipakai oleh validasi unggahan dan oleh penulis templat."""
+"""Columns of the xlsx template and the allowed range of each value."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 class FieldRule:
     key: str
     header: str
-    kind: str  # "text", "int", atau "float"
+    kind: str  # "text", "int" or "float"
     minimum: float | None = None
     maximum: float | None = None
     description: str = ""
