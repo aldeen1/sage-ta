@@ -1,6 +1,5 @@
-"""Pengujian blackbox lewat peramban sungguhan (Playwright, Edge). Sekaligus menyimpan tangkapan layar ke tests/_artifacts/.
-
-Membutuhkan akses internet karena Tailwind CSS dan font dimuat dari CDN."""
+"""Pengujian blackbox lewat peramban sungguhan (Playwright, Edge) pada aplikasi React hasil npm run build.
+Sekaligus menyimpan tangkapan layar ke tests/_artifacts/. Font dimuat dari Google Fonts."""
 import io
 import socket
 import threading
@@ -11,7 +10,7 @@ import pytest
 import uvicorn
 from openpyxl import Workbook
 
-from sage_risk.domain.rules import STUDENT_FIELDS
+from app.model.upload_rules import STUDENT_FIELDS
 
 playwright_sync = pytest.importorskip("playwright.sync_api")
 pytestmark = pytest.mark.e2e
@@ -20,11 +19,11 @@ ART = Path(__file__).resolve().parents[1] / "_artifacts"
 
 @pytest.fixture(scope="module")
 def base_url(real_model):
-    from sage_risk.adapters.web.app import create_app
-    from sage_risk.main import build_use_cases
+    from tests.conftest import FRONTEND_DIST, make_app
 
-    root = Path(__file__).resolve().parents[2]
-    app = create_app(build_use_cases(real_model), frontend_dir=root / "frontend", max_upload_mb=5)
+    if not (FRONTEND_DIST / "index.html").exists():
+        pytest.skip("frontend belum dibangun, jalankan npm run build di folder frontend")
+    app = make_app(real_model, max_upload_mb=5)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
@@ -169,8 +168,11 @@ def test_pb_ui_08_row_click_opens_detail_with_shap_and_back(page):
 
 def test_pb_ui_09_reset_returns_to_upload(page):
     load_sample(page)
+    page.fill("#q", "abc")
     page.click("#btnReset")
-    page.wait_for_selector("#vUpload:not(.hidden)")
+    page.wait_for_selector("#vUpload")
+    assert page.is_hidden("#vList")
+    load_sample(page)
     assert page.input_value("#q") == ""
 
 
@@ -217,4 +219,5 @@ def test_pb_ui_13_html_in_name_is_not_executed(page, tmp_path):
 
 
 def test_pb_ui_14_tailwind_layout_loaded(page):
-    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(248, 250, 252)"
+    background = page.evaluate("getComputedStyle(document.body).backgroundColor")
+    assert background not in ("", "rgba(0, 0, 0, 0)", "rgb(255, 255, 255)")

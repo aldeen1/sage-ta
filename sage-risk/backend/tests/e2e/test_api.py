@@ -1,10 +1,12 @@
 """Pengujian API end-to-end dengan model sungguhan. Tiap fungsi mengacu ke use case dan kasus uji pada buku."""
 import io
 
+import pytest
 from fastapi.testclient import TestClient
 from openpyxl import Workbook, load_workbook
 
-from sage_risk.domain.rules import STUDENT_FIELDS
+from app.model.upload_rules import STUDENT_FIELDS
+from tests.conftest import FRONTEND_DIST
 
 
 def xlsx_bytes(rows, headers=None):
@@ -30,6 +32,8 @@ def upload(client, content, name="data.xlsx"):
 # ---- UC-01
 def test_pb01_health_and_ui_served(client):
     assert client.get("/api/health").json() == {"status": "ok"}
+    if not (FRONTEND_DIST / "index.html").exists():
+        pytest.skip("frontend belum dibangun, jalankan npm run build di folder frontend")
     page = client.get("/")
     assert page.status_code == 200 and "SAGE-Risk" in page.text
 
@@ -175,7 +179,7 @@ def test_identity_is_returned_verbatim_for_client_side_escaping(client):
     upload(client, xlsx_bytes(rows))
     client.post("/api/predict")
     names = [s["name"] for s in client.get("/api/students").json()["students"]]
-    assert '<img src=x onerror="alert(1)">' in names  # disimpan apa adanya, halaman meloloskannya dengan esc()
+    assert '<img src=x onerror="alert(1)">' in names  # disimpan apa adanya, React meloloskannya saat ditampilkan
 
 
 def test_invalid_session_cookie_is_replaced(client):
