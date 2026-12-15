@@ -43,7 +43,7 @@ def build(upv_dir: Path) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    src = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("../../penelitian/experiments/_data/processed/upv")
+    src = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[4] / "penelitian" / "experiments" / "_data" / "processed" / "upv"
     data = build(src)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     data.to_csv(OUT, index=False)
