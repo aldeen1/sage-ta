@@ -65,14 +65,6 @@ class FixedExcel:
         return self.wb
 
 
-class FixedSample:
-    def __init__(self, wb):
-        self.wb = wb
-
-    def workbook(self):
-        return self.wb
-
-
 def counter_uuid():
     c = itertools.count(1)
     return lambda: f"uuid-{next(c):04d}"

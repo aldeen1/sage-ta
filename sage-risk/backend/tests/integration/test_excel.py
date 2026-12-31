@@ -35,6 +35,12 @@ def test_template_has_three_sheets_and_all_headers():
     assert wb[SHEET_GUIDE].max_row > 10
 
 
+def test_sample_file_reads_back_the_same_data():
+    sample = SampleRepository().workbook()
+    raw = ExcelRepository().read(ExcelRepository().build_template(sample))
+    assert raw.students.rows == sample.students.rows and raw.semesters.rows == sample.semesters.rows
+
+
 def test_empty_template_is_read_but_rejected_as_no_rows():
     from app.core.exceptions import InvalidUpload
 

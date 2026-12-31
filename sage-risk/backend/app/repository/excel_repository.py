@@ -1,4 +1,4 @@
-"""Reads an uploaded xlsx file and writes the empty xlsx template (openpyxl)."""
+"""Reads an uploaded xlsx file and writes the xlsx template, empty or filled with the sample data (openpyxl)."""
 from __future__ import annotations
 
 import io
@@ -33,15 +33,19 @@ class ExcelRepository:
             workbook.close()
         return RawWorkbook(students=students, semesters=semesters)
 
-    def build_template(self) -> bytes:
+    def build_template(self, data: RawWorkbook | None = None) -> bytes:
         workbook = Workbook()
 
         students = workbook.active
         students.title = SHEET_STUDENTS
         self._write_headers(students, [f.header for f in STUDENT_FIELDS])
+        if data is not None:
+            self._write_rows(students, data.students)
 
         semesters = workbook.create_sheet(SHEET_SEMESTERS)
         self._write_headers(semesters, [f.header for f in SEMESTER_FIELDS])
+        if data is not None and data.semesters is not None:
+            self._write_rows(semesters, data.semesters)
 
         guide = workbook.create_sheet(SHEET_GUIDE)
         self._write_headers(guide, ["Lembar", "Kolom", "Tipe", "Rentang", "Penjelasan"])
@@ -85,6 +89,11 @@ class ExcelRepository:
             letter = sheet.cell(row=1, column=i).column_letter
             sheet.column_dimensions[letter].width = max(14, len(header) + 4)
         sheet.freeze_panes = "A2"
+
+    @staticmethod
+    def _write_rows(sheet: Any, data: RawSheet) -> None:
+        for _, row in data.rows:
+            sheet.append([row[header] for header in data.headers])
 
 
 def _is_blank(values: tuple | None) -> bool:

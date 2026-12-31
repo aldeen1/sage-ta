@@ -24,11 +24,6 @@ async def upload_file(
     return await run_in_threadpool(service.upload, session_id, content)
 
 
-@router.post("/sample", response_model=UploadResult)
-def use_sample_data(session_id: str = Depends(get_session_id), service: CohortService = Depends(get_cohort_service)):
-    return service.use_sample(session_id)
-
-
 @router.delete("/session", status_code=204)
 def clear_data(session_id: str = Depends(get_session_id), service: CohortService = Depends(get_cohort_service)):
     service.clear(session_id)
