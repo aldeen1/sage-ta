@@ -9,11 +9,11 @@ export default function ShapPanel({ contributions }) {
   return (
     <div className="space-y-5">
       <div className="space-y-2.5">
-        <GroupHeader title="Faktor Peningkat Risiko (Kritis)" note="Mendorong DO" color="text-rose-700" dot="bg-rose-500" />
+        <GroupHeader title="Faktor Peningkat Risiko" note="Mendorong DO" color="text-rose-700" dot="bg-rose-500" />
         <FactorList items={raising} raising largest={largest} />
       </div>
       <div className="space-y-2.5 pt-2 border-t border-slate-100">
-        <GroupHeader title="Faktor Protektif (Penurun Risiko)" note="Mendukung Ketahanan" color="text-emerald-700" dot="bg-emerald-500" />
+        <GroupHeader title="Faktor Protektif" note="Mendukung Ketahanan" color="text-emerald-700" dot="bg-emerald-500" />
         <FactorList items={lowering} raising={false} largest={largest} />
       </div>
     </div>

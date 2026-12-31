@@ -160,7 +160,7 @@ def test_pb_ui_08_row_click_opens_detail_with_shap_and_back(page):
     page.locator("#tbody tr").first.click()
     page.wait_for_selector("#vDetail:not(.hidden) h2")
     assert page.inner_text("#vDetail h2") == name
-    assert page.is_visible("text=Analisis Faktor Pendorong Risiko (SHAP)")
+    assert page.is_visible("text=Analisis Faktor Pendorong Risiko")
     assert page.is_visible("text=Faktor Peningkat Risiko") and page.is_visible("text=Faktor Protektif")
     assert page.is_visible("text=Tren SKS Lulus") and page.is_visible("text=Tren Nilai Semester")
     assert page.locator("#vDetail svg circle").count() >= 4

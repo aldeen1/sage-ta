@@ -68,7 +68,7 @@ export default function StudentListPage({ programs, filters, onFiltersChange, on
         />
         <div className="px-4 py-2.5 bg-blue-50/50 border-b border-slate-200/80 flex items-center gap-2 text-xs text-slate-600">
           <span className="inline-block w-2 h-2 rounded-full bg-[#3D73FF] shrink-0"></span>
-          <span>Klik salah satu baris mahasiswa untuk membuka analisis SHAP dan profil detail per semester.</span>
+          <span>Klik salah satu baris mahasiswa untuk membuka analisis faktor risiko dan profil detail per semester.</span>
         </div>
         {loadFailed && <p className="px-6 py-4 text-sm text-red-700">Daftar mahasiswa gagal dimuat. Coba unggah ulang data.</p>}
         {data && (
