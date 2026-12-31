@@ -86,7 +86,11 @@ def rows(n=6):
 
 
 def load_sample(pg):
-    pg.click("#btnSample")
+    with pg.expect_download() as d:
+        pg.click("#btnSample")
+    assert d.value.suggested_filename == "data_sampel_sage_risk.xlsx"
+    content = Path(d.value.path()).read_bytes()
+    pg.set_input_files("#fileInput", {"name": d.value.suggested_filename, "mimeType": "application/octet-stream", "buffer": content})
     pg.wait_for_selector("#vList:not(.hidden) tbody tr")
 
 
@@ -103,7 +107,7 @@ def test_pb_ui_02_template_download(page):
     assert d.value.suggested_filename == "templat_sage_risk.xlsx"
 
 
-def test_pb_ui_03_sample_data_shows_list_and_tiles(page):
+def test_pb_ui_03_downloaded_sample_shows_list_and_tiles(page):
     load_sample(page)
     assert page.locator("#tbody tr").count() == 24
     tiles = page.locator("#tilesContainer > div .text-3xl").all_inner_texts()

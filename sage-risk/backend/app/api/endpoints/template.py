@@ -8,10 +8,16 @@ router = APIRouter(tags=["template"])
 XLSX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
+def _xlsx_download(content: bytes, filename: str) -> Response:
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"'}
+    return Response(content=content, media_type=XLSX_MEDIA_TYPE, headers=headers)
+
+
 @router.get("/template.xlsx")
 def download_template(service: TemplateService = Depends(get_template_service)) -> Response:
-    return Response(
-        content=service.build_template(),
-        media_type=XLSX_MEDIA_TYPE,
-        headers={"Content-Disposition": 'attachment; filename="templat_sage_risk.xlsx"'},
-    )
+    return _xlsx_download(service.build_template(), "templat_sage_risk.xlsx")
+
+
+@router.get("/sample.xlsx")
+def download_sample(service: TemplateService = Depends(get_template_service)) -> Response:
+    return _xlsx_download(service.build_sample(), "data_sampel_sage_risk.xlsx")

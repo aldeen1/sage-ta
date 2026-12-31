@@ -5,12 +5,11 @@ from app.model.risk import RiskPolicy
 from app.services.cohort_service import CohortService
 from app.services.prediction_service import PredictionService
 from app.services.student_service import StudentService
-from tests.fakes import DictRepo, FakeModel, FixedExcel, FixedSample, counter_uuid, student_row, workbook
+from tests.fakes import DictRepo, FakeModel, FixedExcel, counter_uuid, student_row, workbook
 
 
-def cohort_service(repo, rows, sample_rows=None):
-    sample = FixedSample(workbook(sample_rows or rows))
-    return CohortService(FixedExcel(workbook(rows)), sample, repo, counter_uuid())
+def cohort_service(repo, rows):
+    return CohortService(FixedExcel(workbook(rows)), repo, counter_uuid())
 
 
 @pytest.fixture
@@ -119,7 +118,7 @@ def test_sessions_are_isolated(env):
         StudentService(repo).list_students("another")
 
 
-def test_sample_data_and_result_fields():
+def test_upload_result_fields():
     repo = DictRepo()
-    r = cohort_service(repo, [], sample_rows=[student_row(1), student_row(2)]).use_sample("s")
+    r = cohort_service(repo, [student_row(1), student_row(2)]).upload("s", b"x")
     assert r.rows == 2 and r.programs == ["Manajemen", "Teknik Informatika"] and not r.has_history

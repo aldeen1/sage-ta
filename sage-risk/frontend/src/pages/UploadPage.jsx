@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 
-import { TEMPLATE_URL, loadSampleData, runPrediction, uploadFile } from "../api/client.js";
-import { DownloadIcon, PlayIcon, UploadCloudIcon } from "../components/Icons.jsx";
+import { SAMPLE_URL, TEMPLATE_URL, runPrediction, uploadFile } from "../api/client.js";
+import { DownloadIcon, UploadCloudIcon } from "../components/Icons.jsx";
 import UploadError from "../components/UploadError.jsx";
 
 const COLUMN_HINTS = ["Kolom NRP", "Nama Mahasiswa", "SKS Lulus", "SKS Tertunda", "IPK Kumulatif"];
@@ -11,12 +11,12 @@ export default function UploadPage({ onDataLoaded }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  // load the data (file or sample), run the prediction, then show the list
-  async function loadAndPredict(loadData) {
+  // upload the file, run the prediction, then show the list
+  async function uploadAndPredict(file) {
     setError(null);
     setBusy(true);
     try {
-      const upload = await loadData();
+      const upload = await uploadFile(file);
       await runPrediction();
       onDataLoaded(upload);
     } catch (err) {
@@ -31,7 +31,7 @@ export default function UploadPage({ onDataLoaded }) {
       setError({ message: `Berkas harus berekstensi .xlsx: ${file.name}` });
       return;
     }
-    loadAndPredict(() => uploadFile(file));
+    uploadAndPredict(file);
   }
 
   function handleDrop(event) {
@@ -82,7 +82,7 @@ export default function UploadPage({ onDataLoaded }) {
               Tarik dan lepaskan berkas .xlsx ke sini, atau klik untuk memilih berkas
             </h3>
             <p className="text-xs text-slate-500 mt-2 max-w-md mx-auto">
-              Tanpa berkas, gunakan tombol data sampel di bawah untuk mencoba aplikasi.
+              Belum punya berkas? Unduh data sampel di bawah, lalu unggah ke sini untuk mencoba aplikasi.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               {COLUMN_HINTS.map((hint) => (
@@ -97,15 +97,15 @@ export default function UploadPage({ onDataLoaded }) {
           {busy && <div className="text-sm text-slate-500 text-center">Memproses data dan menghitung prediksi...</div>}
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <button
+            <a
               id="btnSample"
-              disabled={busy}
-              onClick={() => loadAndPredict(loadSampleData)}
-              className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#3D73FF] hover:bg-[#2b62f0] active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-blue-200 transition disabled:opacity-60"
+              href={SAMPLE_URL}
+              download
+              className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#3D73FF] hover:bg-[#2b62f0] active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-blue-200 transition"
             >
-              <PlayIcon className="w-4 h-4" />
-              Gunakan Data Sampel (24 Mahasiswa Sintetis)
-            </button>
+              <DownloadIcon className="w-4 h-4" />
+              Unduh Data Sampel (24 Mahasiswa Sintetis)
+            </a>
             <a
               id="btnTemplate"
               href={TEMPLATE_URL}
