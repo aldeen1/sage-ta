@@ -46,7 +46,7 @@ export default function StudentDetailPage({ studentId, onBack }) {
           <div className="lg:col-span-6">
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
               <div className="border-b border-slate-100 pb-3">
-                <h3 className="text-base font-bold text-slate-900">Analisis Faktor Pendorong Risiko (SHAP)</h3>
+                <h3 className="text-base font-bold text-slate-900">Analisis Faktor Pendorong Risiko</h3>
                 <p className="text-xs text-slate-500 mt-0.5">Dekomposisi kontribusi setiap atribut terhadap probabilitas putus studi</p>
               </div>
               <ShapPanel contributions={detail.contributions} />

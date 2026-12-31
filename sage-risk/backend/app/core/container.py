@@ -31,7 +31,7 @@ class Container:
         self.risk_model = risk_model if risk_model is not None else load_or_train_model(settings)
 
         # services
-        self.template_service = TemplateService(self.excel_repository)
-        self.cohort_service = CohortService(self.excel_repository, self.sample_repository, self.cohort_repository, new_uuid)
+        self.template_service = TemplateService(self.excel_repository, self.sample_repository)
+        self.cohort_service = CohortService(self.excel_repository, self.cohort_repository, new_uuid)
         self.prediction_service = PredictionService(self.risk_model, self.cohort_repository, RiskPolicy())
         self.student_service = StudentService(self.cohort_repository)

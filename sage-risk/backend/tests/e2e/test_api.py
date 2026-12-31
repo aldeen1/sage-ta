@@ -29,6 +29,10 @@ def upload(client, content, name="data.xlsx"):
     return client.post("/api/upload", files={"file": (name, content, "application/octet-stream")})
 
 
+def upload_sample(client):
+    return upload(client, client.get("/api/sample.xlsx").content, "data_sampel_sage_risk.xlsx")
+
+
 # ---- UC-01
 def test_pb01_health_and_ui_served(client):
     assert client.get("/api/health").json() == {"status": "ok"}
@@ -42,6 +46,13 @@ def test_pb01_template_download(client):
     r = client.get("/api/template.xlsx")
     assert r.status_code == 200 and "spreadsheetml" in r.headers["content-type"] and "attachment" in r.headers["content-disposition"]
     assert load_workbook(io.BytesIO(r.content)).sheetnames[0] == "Mahasiswa"
+
+
+def test_pb01_sample_download(client):
+    r = client.get("/api/sample.xlsx")
+    assert r.status_code == 200 and "spreadsheetml" in r.headers["content-type"]
+    assert "data_sampel_sage_risk.xlsx" in r.headers["content-disposition"]
+    assert load_workbook(io.BytesIO(r.content))["Mahasiswa"].max_row == 25  # header and 24 students
 
 
 # ---- UC-02
@@ -81,8 +92,8 @@ def test_pb02_reports_missing_columns(client):
     assert r.status_code == 422 and "tidak memiliki kolom" in r.json()["error"]["issues"][0]["message"]
 
 
-def test_pb02_sample_data(client):
-    r = client.post("/api/sample")
+def test_pb02_downloaded_sample_can_be_uploaded(client):
+    r = upload_sample(client)
     assert r.status_code == 200 and r.json()["rows"] == 24 and r.json()["has_history"]
 
 
@@ -110,7 +121,7 @@ def test_pb03_predict_and_list(client):
 
 
 def test_pb04_search_filter_sort(client):
-    client.post("/api/sample")
+    upload_sample(client)
     client.post("/api/predict")
     all_ = client.get("/api/students").json()
     some = all_["students"][3]
@@ -127,7 +138,7 @@ def test_pb04_search_filter_sort(client):
 
 # ---- UC-05
 def test_pb05_detail_has_shap_and_history(client):
-    client.post("/api/sample")
+    upload_sample(client)
     client.post("/api/predict")
     first = client.get("/api/students").json()["students"][0]
     d = client.get(f"/api/students/{first['uuid']}").json()
@@ -137,26 +148,26 @@ def test_pb05_detail_has_shap_and_history(client):
 
 
 def test_pb05_unknown_student_is_404(client):
-    client.post("/api/sample")
+    upload_sample(client)
     client.post("/api/predict")
     assert client.get("/api/students/tidak-ada").status_code == 404
 
 
 def test_pb05_response_never_contains_other_sessions_data(app):
     a, b = TestClient(app), TestClient(app)
-    a.post("/api/sample")
+    upload_sample(a)
     a.post("/api/predict")
     uid = a.get("/api/students").json()["students"][0]["uuid"]
     assert b.get("/api/students").status_code == 409
     assert b.get(f"/api/students/{uid}").status_code == 409
-    b.post("/api/sample")
+    upload_sample(b)
     b.post("/api/predict")
     assert b.get(f"/api/students/{uid}").status_code == 404  # UUID sesi lain tidak berlaku
 
 
 # ---- UC-06
 def test_pb06_clear_removes_data(client):
-    client.post("/api/sample")
+    upload_sample(client)
     client.post("/api/predict")
     assert client.delete("/api/session").status_code == 204
     assert client.get("/api/students").status_code == 409
@@ -164,7 +175,7 @@ def test_pb06_clear_removes_data(client):
 
 
 def test_pb06_reupload_replaces_previous_results(client):
-    client.post("/api/sample")
+    upload_sample(client)
     client.post("/api/predict")
     upload(client, xlsx_bytes(good_rows(3)))
     assert client.get("/api/students").status_code == 409
@@ -184,4 +195,4 @@ def test_identity_is_returned_verbatim_for_client_side_escaping(client):
 
 def test_invalid_session_cookie_is_replaced(client):
     client.cookies.set("sage_sid", "../../etc/passwd")
-    assert client.post("/api/sample").status_code == 200
+    assert upload_sample(client).status_code == 200

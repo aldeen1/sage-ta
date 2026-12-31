@@ -4,6 +4,7 @@
 const BASE_URL = "/api";
 
 export const TEMPLATE_URL = `${BASE_URL}/template.xlsx`;
+export const SAMPLE_URL = `${BASE_URL}/sample.xlsx`;
 
 export class ApiError extends Error {
   constructor(error) {
@@ -36,11 +37,6 @@ export async function uploadFile(file) {
   const form = new FormData();
   form.append("file", file);
   const response = await request("/upload", { method: "POST", body: form });
-  return response.json();
-}
-
-export async function loadSampleData() {
-  const response = await request("/sample", { method: "POST" });
   return response.json();
 }
 
