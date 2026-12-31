@@ -1,3 +1,10 @@
+.agents
+
+# Trained model artifacts + CatBoost's training-run log dir (see
+# backend/src/services/risk/train.py) — regenerated, not source.
+backend/ml_artifacts/
+catboost_info/
+
 # Byte-compiled, optimized, and DLL files
 __pycache__/
 *.py[cod]
