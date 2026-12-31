@@ -1,0 +1,11 @@
+[project]
+name = "sage-risk"
+version = "1.0.0"
+description = "SAGE-Risk: prediksi dan penjelasan risiko putus studi dengan arsitektur bersih"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["e2e: pengujian peramban (Playwright), membutuhkan Edge atau Chrome dan akses internet untuk Tailwind CDN"]
+addopts = "-ra"
